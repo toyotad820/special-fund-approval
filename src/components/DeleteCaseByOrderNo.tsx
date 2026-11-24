@@ -34,13 +34,14 @@ export default function DeleteCaseByOrderNo() {
       <form action={lookupAction} className="flex gap-2">
         <input
           name="orderNo"
+          aria-label="訂單編號"
           placeholder="訂單編號（13 碼）"
-          className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          className="flex-1 min-w-0 rounded-lg border border-slate-300 px-3 py-2.5 text-sm font-mono uppercase placeholder:font-sans placeholder:normal-case"
         />
         <button
           type="submit"
           disabled={pending}
-          className="rounded-lg border border-slate-300 text-slate-600 px-4 py-2 text-sm hover:bg-slate-50 disabled:opacity-50"
+          className="rounded-lg border border-slate-300 text-slate-600 px-4 py-2.5 text-sm hover:bg-slate-50 disabled:opacity-50"
         >
           查詢
         </button>

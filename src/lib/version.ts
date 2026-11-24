@@ -4,7 +4,7 @@
 //   修訂號：錯誤修正
 // 每次調整功能或修 bug，請同步更新 APP_VERSION，並在 CHANGELOG 開頭加一筆。
 
-export const APP_VERSION = "1.8.0";
+export const APP_VERSION = "1.9.0";
 
 // Portal（登入頁／系統選單）版號，跟上面特案支援金報備系統自己的 APP_VERSION 分開計，
 // 從 2.0.0 開始（代表新的多系統入口架構）。
@@ -14,6 +14,11 @@ export const PORTAL_VERSION = "2.0.0";
 export const ACCESSORY_VERSION = "1.5.16";
 
 export const CHANGELOG: { version: string; date: string; note: string }[] = [
+  {
+    version: "1.9.0",
+    date: "2026-11-24",
+    note: "新增/查詢頁加入依訂單編號刪除案件（當月、自己送出、不限狀態）；案件明細加月份篩選、訂單編號欄、手機版卡片列表；後台重設密碼同步解除登入鎖定；表單欄位標籤綁定、後台子選單高亮、人員清單置頂",
+  },
   {
     version: "1.8.0",
     date: "2026-07-16",

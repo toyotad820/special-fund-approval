@@ -43,7 +43,7 @@ function StatTable({ rows, unitLabel }: { rows: StatRow[]; unitLabel: string }) 
           <col style={{ width: "22%" }} />
         </colgroup>
         <thead>
-          <tr className="text-xs text-slate-400">
+          <tr className="text-xs text-slate-500">
             <th className="py-1 font-medium text-center">{unitLabel}</th>
             <th className="py-1 font-medium text-center">件數</th>
             <th className="py-1 font-medium text-center">金額總和</th>
@@ -109,7 +109,7 @@ function FundStatTable({ rows, unitLabel }: { rows: FundStatRow[]; unitLabel: st
         <col style={{ width: "20%" }} />
       </colgroup>
       <thead>
-        <tr className="text-xs text-slate-400">
+        <tr className="text-xs text-slate-500">
           <th className="py-1 font-medium text-center">{unitLabel}</th>
           <th className="py-1 font-medium text-center">所課支援金</th>
           <th className="py-1 font-medium text-center">金牌金額</th>
@@ -185,7 +185,7 @@ function TransposedStatTable({
     const fixed = colWidth !== undefined;
     const fontSize = fixed ? 10 : 12;
 
-    const th = `py-1.5 pr-2 text-left font-medium text-slate-400 sticky left-0 bg-white whitespace-nowrap${fixed ? "" : " text-xs"}`;
+    const th = `py-1.5 pr-2 text-left font-medium text-slate-500 sticky left-0 bg-white whitespace-nowrap${fixed ? "" : " text-xs"}`;
     const td = `py-1.5 px-1 text-right tabular-nums whitespace-nowrap border-l border-slate-100 overflow-hidden${fixed ? "" : " text-sm"}`;
 
     const targetByLabel = new Map((targetRows ?? []).map((t) => [t.label, t]));
@@ -679,7 +679,8 @@ async function DashboardStats({
   }));
 
   // 所別（或課別）可能多達 20 個以上，長條折線圖需要足夠寬度才不會擠成一團
-  const comboWidth = Math.max(360, unitRows.length * 55 + 110);
+  // 最小寬度拉到 520，所別只有 1～2 個時圖表不會縮在左邊、右邊留一大片空白
+  const comboWidth = Math.max(520, unitRows.length * 55 + 110);
   // 下方表格欄寬需與圖表算法一致（SimpleComboChart 的 padding/bandW），標籤才能對齊
   const comboPaddingLeft = 54;
   const comboPaddingRight = 48;

@@ -30,22 +30,11 @@ export default async function UsersPage({
 
   return (
     <div className="space-y-6">
-      <h2 className="text-sm font-semibold text-slate-700">人員清單</h2>
       {err && ERR_MSG[err] && (
         <p className="text-sm text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-4 py-3">
           {ERR_MSG[err]}
         </p>
       )}
-
-      <section className="bg-white rounded-2xl border border-slate-200 p-5">
-        <h2 className="text-sm font-semibold text-slate-700 mb-3">CSV 匯入人員</h2>
-        <CsvImportForm />
-      </section>
-
-      <section className="bg-white rounded-2xl border border-slate-200 p-5">
-        <h2 className="text-sm font-semibold text-slate-700 mb-3">新增人員</h2>
-        <UserForm submitAction={createUser} storeList={storeList} />
-      </section>
 
       <section className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
         <h2 className="text-sm font-semibold text-slate-700 px-4 pt-4">
@@ -109,6 +98,24 @@ export default async function UsersPage({
           </table>
         </div>
       </section>
+
+      <details className="bg-white rounded-2xl border border-slate-200 p-5">
+        <summary className="cursor-pointer text-sm font-semibold text-slate-700 select-none">
+          新增人員
+        </summary>
+        <div className="mt-3">
+          <UserForm submitAction={createUser} storeList={storeList} />
+        </div>
+      </details>
+
+      <details className="bg-white rounded-2xl border border-slate-200 p-5">
+        <summary className="cursor-pointer text-sm font-semibold text-slate-700 select-none">
+          CSV 匯入人員
+        </summary>
+        <div className="mt-3">
+          <CsvImportForm />
+        </div>
+      </details>
     </div>
   );
 }

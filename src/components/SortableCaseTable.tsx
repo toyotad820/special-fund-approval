@@ -2,7 +2,7 @@
 
 import { useState, useMemo, type CSSProperties, type ReactNode, type MouseEvent } from "react";
 import { useRouter } from "next/navigation";
-import { STATUS_STYLE, STATUS_DOT, STATUS, simpleStatusLabel } from "@/lib/constants";
+import { STATUS_LABEL, STATUS_STYLE, STATUS_DOT, STATUS, simpleStatusLabel } from "@/lib/constants";
 import { money } from "@/lib/format";
 
 export type CaseRowData = {
@@ -35,8 +35,9 @@ const COLUMNS: Col[] = [
   { key: "status", label: "審核狀態", type: "status", width: 82, frozen: true },
   { key: "storeDept", label: "所別/課別", type: "text", width: 78, frozen: true },
   { key: "plateName", label: "領牌名稱", type: "text", width: 110, frozen: true },
+  { key: "orderNo", label: "訂單編號", type: "text", width: 124 },
   // 特案類別先隱藏
-  { key: "categoryNo", label: "類別編號", type: "text", width: 80 },
+  { key: "categoryNo", label: "類別編號", type: "text", width: 150 },
   { key: "carModel", label: "車名", type: "text", width: 100 },
   { key: "subsidyDeptCourse", label: "所課支援金", type: "number", width: 96 },
   { key: "goldMedal", label: "金牌金額", type: "number", width: 90 },
@@ -72,6 +73,34 @@ function frozenClass(c: Col, base: string, bg: "bg-white" | "bg-slate-50" = "bg-
   if (!c.frozen) return base;
   const shadow = c.key === LAST_FROZEN_KEY ? " shadow-[2px_0_4px_-2px_rgba(0,0,0,0.15)]" : "";
   return `${base} sticky z-[1] ${bg}${shadow}`;
+}
+
+// 結案的三種結果文字都是「已結案」，不能只靠顏色分辨（色弱／黑白列印看不出來），
+// 用符號補一個非顏色的線索，並把實際結果放進 title 與螢幕閱讀器文字
+const CLOSED_MARK: Record<string, string> = {
+  [STATUS.APPROVED]: "✓",
+  [STATUS.REJECTED]: "✕",
+  [STATUS.WITHDRAWN]: "↩",
+};
+
+function StatusPill({ status }: { status: string }) {
+  const mark = CLOSED_MARK[status];
+  return (
+    <span
+      title={STATUS_LABEL[status]}
+      className={`inline-flex items-center gap-1 text-xs font-medium rounded-full px-2 py-0.5 ${STATUS_STYLE[status] ?? "bg-slate-100 text-slate-600"}`}
+    >
+      {mark ? (
+        <span aria-hidden className="text-[11px] leading-none font-bold">
+          {mark}
+        </span>
+      ) : (
+        <span className={`w-1.5 h-1.5 rounded-full ${STATUS_DOT[status] ?? "bg-slate-400"}`} />
+      )}
+      {simpleStatusLabel(status)}
+      {mark && <span className="sr-only">（{STATUS_LABEL[status]}）</span>}
+    </span>
+  );
 }
 
 const STATUS_ORDER: Record<string, number> = {
@@ -164,7 +193,55 @@ export default function SortableCaseTable({
   return (
     <div className="space-y-2">
       {selectable && selectedIds.length > 0 && renderBulkActions?.(selectedIds, clearSelection)}
-      <div className="overflow-auto max-h-[26rem] rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+
+      {/* 手機版：卡片列表（表格欄位太多，手機上只看得到前 4 欄，金額與說明要橫捲才看得到） */}
+      <ul className="sm:hidden space-y-2">
+        {sorted.map((r) => (
+          <li
+            key={r.id}
+            onClick={() => router.push(`/cases/${r.id}`)}
+            className="rounded-2xl border border-slate-200/80 bg-white shadow-sm p-3 cursor-pointer active:bg-blue-50/70"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                {selectable && (
+                  <input
+                    type="checkbox"
+                    aria-label={`選取 ${r.orderNo}`}
+                    checked={selected.has(r.id)}
+                    onClick={(e) => toggleRow(r.id, e)}
+                    onChange={() => {}}
+                    className="w-5 h-5 shrink-0"
+                  />
+                )}
+                <span className="font-mono text-xs text-slate-700 truncate">{r.orderNo}</span>
+              </div>
+              <StatusPill status={r.status} />
+            </div>
+            <div className="mt-1.5 flex items-baseline justify-between gap-2">
+              <span className="font-medium text-slate-800 truncate">{r.plateName}</span>
+              <span className="text-base font-bold text-blue-700 tabular-nums shrink-0">
+                {money(r.specialSubsidy)}
+              </span>
+            </div>
+            <div className="mt-0.5 text-xs text-slate-500 truncate">
+              {r.storeDept} · {r.carModel}
+              {r.categoryNo ? ` · ${r.categoryNo}` : ""}
+            </div>
+            {r.description && (
+              <p className="mt-1 text-xs text-slate-500 line-clamp-2">{r.description}</p>
+            )}
+          </li>
+        ))}
+        {showTotals && (
+          <li className="rounded-2xl bg-slate-50 border border-slate-200 px-3 py-2 flex justify-between text-sm font-semibold text-slate-700">
+            <span>合計 {rows.length} 筆</span>
+            <span className="tabular-nums text-blue-700">{money(totals.specialSubsidy)}</span>
+          </li>
+        )}
+      </ul>
+
+      <div className="hidden sm:block overflow-auto max-h-[26rem] rounded-2xl border border-slate-200/80 bg-white shadow-sm">
         <table className="min-w-max text-sm">
           <thead className="bg-slate-50 sticky top-0 z-10">
             <tr className="border-b border-slate-200">
@@ -237,14 +314,7 @@ export default function SortableCaseTable({
                       style={c.frozen ? frozenStyle(c, frozenLeft) : c.width ? { width: c.width, maxWidth: c.width } : undefined}
                       className={frozenClass(c, "px-2 py-2 whitespace-nowrap")}
                     >
-                      <span
-                        className={`inline-flex items-center gap-1 text-xs font-medium rounded-full px-2 py-0.5 ${STATUS_STYLE[r.status] ?? "bg-slate-100 text-slate-600"}`}
-                      >
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full ${STATUS_DOT[r.status] ?? "bg-slate-400"}`}
-                        />
-                        {simpleStatusLabel(r.status)}
-                      </span>
+                      <StatusPill status={r.status} />
                     </td>
                   );
                 }
@@ -275,7 +345,11 @@ export default function SortableCaseTable({
                   <td
                     key={c.key}
                     style={c.frozen ? frozenStyle(c, frozenLeft) : c.width ? { width: c.width, maxWidth: c.width } : undefined}
-                    className={frozenClass(c, "px-3 py-2 whitespace-nowrap text-slate-800 truncate")}
+                    className={frozenClass(
+                      c,
+                      `px-3 py-2 whitespace-nowrap text-slate-800 truncate ${c.key === "orderNo" || c.key === "categoryNo" ? "font-mono text-xs" : ""}`
+                    )}
+                    title={c.key === "orderNo" || c.key === "categoryNo" ? (v as string) : undefined}
                   >
                     {v as string}
                   </td>

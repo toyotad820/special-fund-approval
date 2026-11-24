@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ActionState } from "@/lib/actions";
 import { money } from "@/lib/format";
@@ -60,6 +60,8 @@ export default function CaseForm({
   submitLabel?: string;
 }) {
   const [state, formAction, pending] = useActionState(submitAction, initialState);
+  const uid = useId();
+  const fid = (name: string) => `${uid}-${name}`;
   const fe = state.fieldErrors ?? {};
   const router = useRouter();
 
@@ -222,6 +224,7 @@ export default function CaseForm({
             <>
               <select
                 name="deptCode"
+                aria-label="課別"
                 required
                 defaultValue={v("deptCode", initial?.deptCode) ?? ""}
                 onChange={() => markTouched("deptCode")}
@@ -253,10 +256,11 @@ export default function CaseForm({
 
       <div className="grid sm:grid-cols-2 gap-4">
         <div>
-          <label className="label">
+          <label htmlFor={fid("plateName")} className="label">
             領牌名稱 <span className="text-rose-500">*</span>
           </label>
           <input
+            id={fid("plateName")}
             name="plateName"
             defaultValue={v("plateName", initial?.plateName)}
             onChange={() => markTouched("plateName")}
@@ -265,10 +269,11 @@ export default function CaseForm({
           {err("plateName")}
         </div>
         <div>
-          <label className="label">
+          <label htmlFor={fid("orderNo")} className="label">
             訂單編號 <span className="text-rose-500">*</span>
           </label>
           <input
+            id={fid("orderNo")}
             name="orderNo"
             defaultValue={v("orderNo", initial?.orderNo)}
             placeholder={`${storeCode} + 10 碼，共 13 碼`}
@@ -279,10 +284,11 @@ export default function CaseForm({
           {err("orderNo")}
         </div>
         <div>
-          <label className="label">
+          <label htmlFor={fid("categoryId")} className="label">
             特案類別 <span className="text-rose-500">*</span>
           </label>
           <select
+            id={fid("categoryId")}
             name="categoryId"
             defaultValue={v("categoryId", initial?.categoryId) ?? ""}
             onChange={() => markTouched("categoryId")}
@@ -299,10 +305,11 @@ export default function CaseForm({
           {err("categoryId")}
         </div>
         <div>
-          <label className="label">
+          <label htmlFor={fid("carModel")} className="label">
             車名 <span className="text-rose-500">*</span>
           </label>
           <select
+            id={fid("carModel")}
             name="carModel"
             defaultValue={v("carModel", initial?.carModel) ?? ""}
             onChange={() => markTouched("carModel")}
@@ -327,13 +334,14 @@ export default function CaseForm({
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
           {AMOUNTS.map((a) => (
             <div key={a.name}>
-              <label className="block text-sm text-slate-600 mb-1">
+              <label htmlFor={fid(a.name)} className="block text-sm text-slate-600 mb-1">
                 {a.label}
                 {a.hint && (
                   <span className="text-xs text-slate-400 ml-1">（{a.hint}）</span>
                 )}
               </label>
               <input
+                id={fid(a.name)}
                 name={a.name}
                 type="number"
                 min={0}
@@ -349,10 +357,11 @@ export default function CaseForm({
       </div>
 
       <div>
-        <label className="label">
+        <label htmlFor={fid("description")} className="label">
           特案內容說明 <span className="text-rose-500">*</span>
         </label>
         <textarea
+          id={fid("description")}
           name="description"
           rows={4}
           defaultValue={v("description", initial?.description)}
@@ -378,7 +387,7 @@ export default function CaseForm({
             name="intent"
             value="draft"
             disabled={pending}
-            className="btn border border-violet-300 text-violet-700 bg-white hover:bg-violet-50"
+            className="btn btn-secondary"
           >
             {pending ? "處理中…" : "儲存草稿"}
           </button>
@@ -387,7 +396,7 @@ export default function CaseForm({
           type="button"
           onClick={handleCapture}
           disabled={capturing}
-          className="btn border border-emerald-500 text-emerald-700 bg-white hover:bg-emerald-50"
+          className="btn btn-secondary"
         >
           {capturing ? "產生中…" : "擷取為圖片"}
         </button>

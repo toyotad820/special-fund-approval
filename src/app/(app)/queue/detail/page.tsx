@@ -82,7 +82,8 @@ export default async function QueueDetailPage({
           <select
             name="month"
             defaultValue={month}
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700"
+            aria-label="月份"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700"
           >
             {months.map((m) => (
               <option key={m} value={m}>
@@ -102,7 +103,7 @@ export default async function QueueDetailPage({
             groupName="queue-filters"
             options={categories.map((c) => ({ value: c.id, label: c.name }))}
           />
-          <button type="submit" className="btn btn-primary">
+          <button type="submit" className="btn btn-primary w-full sm:w-auto">
             查詢
           </button>
         </form>

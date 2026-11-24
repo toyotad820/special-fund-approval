@@ -11,8 +11,9 @@ export default function ChangePasswordForm() {
   return (
     <form action={formAction} className="space-y-4">
       <div>
-        <label className="label">目前密碼</label>
+        <label htmlFor="cp-current" className="label">目前密碼</label>
         <input
+          id="cp-current"
           name="current"
           type="password"
           autoComplete="current-password"
@@ -20,12 +21,13 @@ export default function ChangePasswordForm() {
         />
       </div>
       <div>
-        <label className="label">新密碼</label>
-        <input name="next" type="password" autoComplete="new-password" className="input" />
+        <label htmlFor="cp-next" className="label">新密碼</label>
+        <input id="cp-next" name="next" type="password" autoComplete="new-password" className="input" />
       </div>
       <div>
-        <label className="label">確認新密碼</label>
+        <label htmlFor="cp-confirm" className="label">確認新密碼</label>
         <input
+          id="cp-confirm"
           name="confirm"
           type="password"
           autoComplete="new-password"

@@ -27,12 +27,13 @@ export default function LoginPage() {
         <div className="card p-7 border-t-2 border-t-[#EB0A1E]/70">
           <form action={formAction} className="space-y-4">
             <div>
-              <label className="label">帳號</label>
-              <input name="username" autoComplete="username" className="input" />
+              <label htmlFor="login-username" className="label">帳號</label>
+              <input id="login-username" name="username" autoComplete="username" className="input" />
             </div>
             <div>
-              <label className="label">密碼</label>
+              <label htmlFor="login-password" className="label">密碼</label>
               <input
+                id="login-password"
                 name="password"
                 type="password"
                 autoComplete="current-password"

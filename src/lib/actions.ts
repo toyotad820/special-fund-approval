@@ -762,7 +762,7 @@ export async function lookupCaseForDelete(
   formData: FormData
 ): Promise<CaseLookupState> {
   const user = await requireUser();
-  const orderNo = String(formData.get("orderNo") ?? "").trim();
+  const orderNo = String(formData.get("orderNo") ?? "").trim().toUpperCase();
   if (!orderNo) return { error: "請輸入訂單編號" };
 
   const c = await prisma.case.findUnique({ where: { orderNo } });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useId, useRef, useState } from "react";
 import type { ActionState } from "@/lib/admin-actions";
 import { ROLE_LABEL, SYSTEM, SYSTEM_LABEL, DEFAULT_PASSWORD } from "@/lib/constants";
 
@@ -32,6 +32,8 @@ export default function UserForm({
   storeList?: string[];
 }) {
   const [state, formAction, pending] = useActionState(submitAction, {});
+  const uid = useId();
+  const fid = (name: string) => `${uid}-${name}`;
   const passwordRef = useRef<HTMLInputElement>(null);
   const [willReset, setWillReset] = useState(false);
   const [systems, setSystems] = useState<string[]>(
@@ -66,32 +68,34 @@ export default function UserForm({
 
       <div className="grid sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-slate-600 mb-1">
+          <label htmlFor={fid("username")} className="block text-sm font-medium text-slate-600 mb-1">
             帳號 <span className="text-rose-500">*</span>
           </label>
           {isEdit ? (
             <input
+              id={fid("username")}
               value={initial?.username}
               disabled
               className={`${cls} bg-slate-100 text-slate-500`}
             />
           ) : (
-            <input name="username" className={cls} />
+            <input id={fid("username")} name="username" className={cls} />
           )}
           {err("username")}
         </div>
         <div>
-          <label className="block text-sm font-medium text-slate-600 mb-1">
+          <label htmlFor={fid("name")} className="block text-sm font-medium text-slate-600 mb-1">
             姓名 <span className="text-rose-500">*</span>
           </label>
-          <input name="name" defaultValue={initial?.name} className={cls} />
+          <input id={fid("name")} name="name" defaultValue={initial?.name} className={cls} />
           {err("name")}
         </div>
         <div>
-          <label className="block text-sm font-medium text-slate-600 mb-1">
+          <label htmlFor={fid("role")} className="block text-sm font-medium text-slate-600 mb-1">
             角色 <span className="text-rose-500">*</span>
           </label>
           <select
+            id={fid("role")}
             name="role"
             value={role}
             onChange={(e) => setRole(e.target.value)}
@@ -107,10 +111,11 @@ export default function UserForm({
           {err("role")}
         </div>
         <div>
-          <label className="block text-sm font-medium text-slate-600 mb-1">
+          <label htmlFor={fid("storeCode")} className="block text-sm font-medium text-slate-600 mb-1">
             所別 <span className="text-rose-500">*</span>
           </label>
           <input
+            id={fid("storeCode")}
             name="storeCode"
             defaultValue={initial?.storeCode}
             placeholder="如 D01 / HQ"
@@ -119,10 +124,11 @@ export default function UserForm({
           {err("storeCode")}
         </div>
         <div>
-          <label className="block text-sm font-medium text-slate-600 mb-1">
+          <label htmlFor={fid("deptCode")} className="block text-sm font-medium text-slate-600 mb-1">
             課別
           </label>
           <input
+            id={fid("deptCode")}
             name="deptCode"
             defaultValue={initial?.deptCode ?? ""}
             placeholder="課長需填，如 01"
@@ -131,7 +137,10 @@ export default function UserForm({
           {err("deptCode")}
         </div>
         <div>
-          <label className="block text-sm font-medium text-slate-600 mb-1">
+          <label
+            htmlFor={isEdit ? undefined : fid("password")}
+            className="block text-sm font-medium text-slate-600 mb-1"
+          >
             {isEdit ? "密碼" : `密碼（留空預設 ${DEFAULT_PASSWORD}）`}
           </label>
           {isEdit ? (
@@ -155,6 +164,7 @@ export default function UserForm({
             </div>
           ) : (
             <input
+              id={fid("password")}
               ref={passwordRef}
               name="password"
               type="password"

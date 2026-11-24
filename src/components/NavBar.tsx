@@ -92,7 +92,7 @@ export default function NavBar({
               })}
             </nav>
             <form action={logout} className="shrink-0">
-              <button className="whitespace-nowrap text-slate-400 hover:text-rose-600 transition-colors font-bold px-1.5 py-1.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/50">
+              <button className="whitespace-nowrap text-slate-400 hover:text-rose-600 transition-colors font-bold px-1.5 py-2.5 -my-1 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/50">
                 登出
               </button>
             </form>

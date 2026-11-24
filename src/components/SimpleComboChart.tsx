@@ -88,12 +88,12 @@ export default function SimpleComboChart({
             const gy = padding.top + (plotH / ticks) * i;
             const val = maxBar * (1 - i / ticks);
             return (
-              <text key={`l${i}`} x={padding.left - 8} y={gy + 3} textAnchor="end" fontSize={9} fill="#898781">
+              <text key={`l${i}`} x={padding.left - 8} y={gy + 4} textAnchor="end" fontSize={11} fill="#6b6a65">
                 {barFormatter(Math.round(val))}
               </text>
             );
           })}
-          <text x={padding.left - 44} y={padding.top - 10} fontSize={9} fill="#898781">
+          <text x={padding.left - 44} y={padding.top - 10} fontSize={11} fill="#6b6a65">
             特案總和
           </text>
         </svg>
@@ -125,9 +125,9 @@ export default function SimpleComboChart({
             <text
               key={`r${i}`}
               x={width - padding.right + 8}
-              y={gy + 3}
+              y={gy + 4}
               textAnchor="start"
-              fontSize={9}
+              fontSize={11}
               fill={LINE_COLOR}
             >
               {lineFormatter(Math.round(val))}
@@ -201,14 +201,14 @@ export default function SimpleComboChart({
             x={xCenter(i)}
             y={height - padding.bottom + 16}
             textAnchor="middle"
-            fontSize={10}
+            fontSize={11}
             fill="#52514e"
           >
             {d.label}
           </text>
         ))}
 
-        <text x={width - padding.right + 2} y={padding.top - 10} fontSize={9} fill={LINE_COLOR}>
+        <text x={width - padding.right + 2} y={padding.top - 10} fontSize={11} fill={LINE_COLOR}>
           {lineLabel}
         </text>
         </svg>
