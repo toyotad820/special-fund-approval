@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { money, dt } from "@/lib/format";
 import { StatusBadge } from "@/components/CaseList";
-import ReturnCaseForm from "@/components/admin/ReturnCaseForm";
+import ForceDeleteCaseForm from "@/components/admin/ForceDeleteCaseForm";
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -12,12 +12,12 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   );
 }
 
-export default async function AdminCaseReturnPage({
+export default async function AdminCaseDeletePage({
   searchParams,
 }: {
-  searchParams: Promise<{ orderNo?: string }>;
+  searchParams: Promise<{ orderNo?: string; deleted?: string }>;
 }) {
-  const { orderNo: rawOrderNo } = await searchParams;
+  const { orderNo: rawOrderNo, deleted } = await searchParams;
   const orderNo = (rawOrderNo ?? "").trim().toUpperCase();
 
   const c = orderNo
@@ -39,14 +39,21 @@ export default async function AdminCaseReturnPage({
 
   return (
     <div className="space-y-6">
+      {deleted && (
+        <p className="text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-4 py-3">
+          已強制刪除訂單 {deleted}。
+        </p>
+      )}
+
       <section className="bg-white rounded-2xl border border-slate-200 p-5">
         <h2 className="text-sm font-semibold text-slate-700 mb-3">查詢案件</h2>
         <p className="text-xs text-slate-500 mb-3">
-          用途：案件因故須強制取消時，將案件退回申請者修改重送。不限案件狀態，任何階段皆可操作。
+          用途：案件因故須強制取消時，直接將案件刪除，無法復原。不限案件狀態與月份，任何階段皆可操作。
         </p>
-        <form className="flex gap-2" action="/admin/case-return">
+        <form className="flex gap-2" action="/admin/case-delete">
           <input
             name="orderNo"
+            aria-label="訂單編號"
             defaultValue={orderNo}
             placeholder="輸入訂單編號查詢"
             className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -93,7 +100,7 @@ export default async function AdminCaseReturnPage({
         </section>
       )}
 
-      {c && <ReturnCaseForm orderNo={c.orderNo} />}
+      {c && <ForceDeleteCaseForm orderNo={c.orderNo} />}
     </div>
   );
 }

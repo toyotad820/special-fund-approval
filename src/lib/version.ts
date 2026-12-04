@@ -4,7 +4,7 @@
 //   修訂號：錯誤修正
 // 每次調整功能或修 bug，請同步更新 APP_VERSION，並在 CHANGELOG 開頭加一筆。
 
-export const APP_VERSION = "1.9.0";
+export const APP_VERSION = "1.9.1";
 
 // Portal（登入頁／系統選單）版號，跟上面特案支援金報備系統自己的 APP_VERSION 分開計，
 // 從 2.0.0 開始（代表新的多系統入口架構）。
@@ -14,6 +14,11 @@ export const PORTAL_VERSION = "2.0.0";
 export const ACCESSORY_VERSION = "1.5.16";
 
 export const CHANGELOG: { version: string; date: string; note: string }[] = [
+  {
+    version: "1.9.1",
+    date: "2026-12-04",
+    note: "修正案件明細切換到案件數多的月份時整頁 500（Prisma 巢狀 include 帶 orderBy 會 panic）；後台「案件退回」改為「案件刪除」，staff 可依訂單編號強制刪除案件（必填原因、寫入稽核紀錄）",
+  },
   {
     version: "1.9.0",
     date: "2026-11-24",

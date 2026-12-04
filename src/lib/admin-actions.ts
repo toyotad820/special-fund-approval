@@ -5,8 +5,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "./prisma";
 import { requireUser } from "./session";
-import { canAdmin, canReturnCase } from "./dal";
-import { ROLE, ROLE_LABEL, STATUS, DEFAULT_PASSWORD } from "./constants";
+import { canAdmin, canForceDeleteCase } from "./dal";
+import { ROLE, ROLE_LABEL, DEFAULT_PASSWORD } from "./constants";
 import { normalizeDeptCode } from "./format";
 import { STANDARD_CAR_MODELS } from "./carModels";
 import { logAudit } from "./audit-log";
@@ -424,40 +424,39 @@ export async function toggleMonth(formData: FormData) {
   revalidatePath("/users/months");
 }
 
-// ---------- 案件退回（因故強制取消，退回申請者修改重送；不限案件狀態） ----------
+// ---------- 案件強制刪除（因故須取消；不限案件狀態、不限月份，無法復原） ----------
 
-export async function returnCase(
+export async function forceDeleteCase(
   _prev: ActionState,
   formData: FormData
 ): Promise<ActionState> {
   const user = await requireAdmin();
   const orderNo = String(formData.get("orderNo") ?? "").trim().toUpperCase();
-  const comment = String(formData.get("comment") ?? "").trim();
-  if (!comment) return { fieldErrors: { comment: "退回原因必填" } };
+  const reason = String(formData.get("reason") ?? "").trim();
+  if (!reason) return { fieldErrors: { reason: "刪除原因必填" } };
 
   const c = await prisma.case.findUnique({ where: { orderNo } });
   if (!c) return { error: "查無此訂單編號的案件" };
-  if (!canReturnCase(user)) return { error: "您沒有權限執行此操作" };
+  if (!canForceDeleteCase(user)) return { error: "您沒有權限執行此操作" };
 
+  // 先刪關聯的審核紀錄，再刪案件（無 cascade）
   await prisma.$transaction([
-    prisma.case.update({
-      where: { id: c.id },
-      data: { status: STATUS.WITHDRAWN },
-    }),
-    prisma.approvalLog.create({
-      data: {
-        caseId: c.id,
-        step: "STAFF",
-        action: "WITHDRAW",
-        reviewerId: user.id,
-        comment: `[管理員強制退回] ${comment}`,
-      },
-    }),
+    prisma.approvalLog.deleteMany({ where: { caseId: c.id } }),
+    prisma.case.delete({ where: { id: c.id } }),
   ]);
 
-  revalidatePath(`/cases/${c.id}`);
-  revalidatePath("/admin/case-return");
-  return { ok: true, message: `已將訂單 ${orderNo} 退回申請者，可由送單人修改後重送。` };
+  // 案件本身已不存在，刪除原因與當時的案件摘要只能留在稽核紀錄
+  await logAudit({
+    actorUserId: user.id,
+    actorUsername: user.username,
+    action: "FORCE_DELETE_CASE",
+    targetType: "Case",
+    targetId: c.id,
+    summary: `強制刪除訂單 ${c.orderNo}（${c.month}／${c.storeCode}／${c.plateName}／狀態 ${c.status}／特案支援金額 ${c.specialSubsidy}）原因：${reason}`,
+  });
+
+  revalidatePath("/admin/case-delete");
+  redirect(`/admin/case-delete?deleted=${encodeURIComponent(c.orderNo)}`);
 }
 
 // ---------- 目標台數 ----------

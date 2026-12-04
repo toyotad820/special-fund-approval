@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 const tabs = [
   { href: "/admin/categories", label: "特案類別" },
   { href: "/admin/cars", label: "車種" },
-  { href: "/admin/case-return", label: "案件退回" },
+  { href: "/admin/case-delete", label: "案件刪除" },
 ];
 
 export default async function AdminLayout({

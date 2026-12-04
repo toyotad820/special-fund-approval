@@ -139,8 +139,8 @@ export function canDeleteAnytime(
   return c.submittedById === user.id && c.month === currentMonth;
 }
 
-// 後台：staff 能否強制將案件退回申請者（任何狀態皆可，不限已核准）
-export function canReturnCase(user: User): boolean {
+// 後台：staff 能否強制刪除案件（任何狀態皆可，刪除後無法復原）
+export function canForceDeleteCase(user: User): boolean {
   return user.role === ROLE.STAFF;
 }
 
