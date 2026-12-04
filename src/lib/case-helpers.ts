@@ -1,5 +1,25 @@
+import type { Prisma } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
 import { ROLE_LABEL, STATUS } from "@/lib/constants";
 import { type CaseRowData } from "@/components/SortableCaseTable";
+
+// 案件明細的月份選項：該使用者看得到的案件有出現過的月份，加上目前開放申請的月份
+// （即使還沒有案件也要能選）。requested 不在選項內（亂填網址）就退回目前開放月份。
+export async function getMonthChoices(
+  scope: Prisma.CaseWhereInput,
+  activeMonth: string,
+  requested?: string
+): Promise<{ months: string[]; month: string }> {
+  const rows = await prisma.case.findMany({
+    where: scope,
+    distinct: ["month"],
+    select: { month: true },
+  });
+  const months = Array.from(new Set([activeMonth, ...rows.map((r) => r.month)])).sort((a, b) =>
+    b.localeCompare(a)
+  );
+  return { months, month: requested && months.includes(requested) ? requested : activeMonth };
+}
 
 export const caseInclude = {
   category: { select: { name: true } },

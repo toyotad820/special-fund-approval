@@ -6,18 +6,19 @@ import { prisma } from "@/lib/prisma";
 import { ROLE, STATUS } from "@/lib/constants";
 import SortableCaseTable from "@/components/SortableCaseTable";
 import MultiSelectDropdown from "@/components/MultiSelectDropdown";
-import { caseInclude, toRow } from "@/lib/case-helpers";
+import MonthSelect from "@/components/MonthSelect";
+import { caseInclude, toRow, getMonthChoices } from "@/lib/case-helpers";
 import { getActiveMonth } from "@/lib/dal";
 
 export default async function CasesReviewPage({
   searchParams,
 }: {
-  searchParams: Promise<{ categoryIds?: string | string[] }>;
+  searchParams: Promise<{ categoryIds?: string | string[]; month?: string }>;
 }) {
   const user = await requireUser();
   if (user.role !== ROLE.KEZHANG && user.role !== ROLE.SUOZHANG) redirect("/");
 
-  const month = await getActiveMonth();
+  const activeMonth = await getActiveMonth();
   const sp = await searchParams;
   const selectedCategoryIds =
     sp.categoryIds === undefined
@@ -36,6 +37,9 @@ export default async function CasesReviewPage({
   let subtitle: string;
   let scopeName: string;
   let monthlyWhere: Prisma.CaseWhereInput;
+  // 月份切換只有課長這頁用得到（所長的本月明細在 /cases-review/detail）
+  let month = activeMonth;
+  let months: string[] = [activeMonth];
 
   if (user.role === ROLE.KEZHANG) {
     const dept = { storeCode: user.storeCode, deptCode: user.deptCode ?? "" };
@@ -43,6 +47,7 @@ export default async function CasesReviewPage({
     unresolvedHint = "本課．待審核／已駁回／已撤回／草稿";
     subtitle = `課長 · ${user.storeCode}${user.deptCode ? ` ${user.deptCode} 課` : ""}`;
     scopeName = "本課";
+    ({ months, month } = await getMonthChoices({ ...dept, ...notOthersDraft }, activeMonth, sp.month));
     monthlyWhere = { ...dept, month, ...notOthersDraft };
   } else {
     // 本所：待所長審核／已駁回，以及「本人」撤回或草稿的案件（不含課長撤案）
@@ -111,21 +116,22 @@ export default async function CasesReviewPage({
       {user.role === ROLE.KEZHANG && (
         <section className="space-y-3">
           <h2 className="section-title">
-            {scopeName}本月申請明細 · {month}{" "}
+            {scopeName}申請明細 · {month}{" "}
             <span className="text-blue-600">({monthly.length})</span>
           </h2>
           <form className="flex flex-wrap items-center gap-2">
+            <MonthSelect months={months} value={month} />
             <MultiSelectDropdown
               label="特案類型"
               name="categoryIds"
               groupName="dashboard-filters"
               options={categories.map((c) => ({ value: c.id, label: c.name }))}
             />
-            <button type="submit" className="btn btn-primary">
+            <button type="submit" className="btn btn-primary w-full sm:w-auto">
               查詢
             </button>
           </form>
-          <SortableCaseTable rows={monthly.map(toRow)} emptyText="本月尚無申請" showTotals />
+          <SortableCaseTable rows={monthly.map(toRow)} emptyText="該月份尚無申請" showTotals />
         </section>
       )}
     </div>

@@ -4,7 +4,7 @@
 //   修訂號：錯誤修正
 // 每次調整功能或修 bug，請同步更新 APP_VERSION，並在 CHANGELOG 開頭加一筆。
 
-export const APP_VERSION = "1.9.1";
+export const APP_VERSION = "1.9.2";
 
 // Portal（登入頁／系統選單）版號，跟上面特案支援金報備系統自己的 APP_VERSION 分開計，
 // 從 2.0.0 開始（代表新的多系統入口架構）。
@@ -14,6 +14,11 @@ export const PORTAL_VERSION = "2.0.0";
 export const ACCESSORY_VERSION = "1.5.16";
 
 export const CHANGELOG: { version: string; date: string; note: string }[] = [
+  {
+    version: "1.9.2",
+    date: "2026-12-04",
+    note: "所長「案件明細」與課長「案件明細」加入月份切換，可跨月查詢（範圍仍限本所／本課）",
+  },
   {
     version: "1.9.1",
     date: "2026-12-04",
